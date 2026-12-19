@@ -1,54 +1,89 @@
-# DRY CLEANING — Sistema de Lavagem a Seco
+# Instalação e homologação — Dry Cleaning Express
 
-Sistema web em PHP + MySQL para lavanderia/lavagem a seco com cadastro de clientes, serviços, emissão de OS, impressão/salvamento em PDF pelo navegador, financeiro e relatórios.
+> Importação parcial, sem dados de produção. Este guia foi elaborado a partir dos arquivos presentes no repositório e descreve um ambiente novo e isolado. Não é um procedimento de atualização de uma instalação existente.
 
-## Requisitos
+## 1. Requisitos e estrutura
 
-- PHP 8.0 ou superior
-- MySQL/MariaDB
-- Servidor Apache com suporte a `.htaccess`
+- PHP 8.4 (versão usada no CI de sintaxe), PDO e pdo_mysql; valide as extensões necessárias aos módulos.
+- MariaDB (10.11 usado na verificação automatizada) ou MySQL compatível, Apache com HTTPS para homologação remota.
+- Git e acesso a um banco vazio dedicado, com usuário limitado a esse banco.
 
-## Instalação
+| Componente | Caminho |
+|---|---|
+| Configuração de exemplo | [config/database.example.php](config/database.example.php) |
+| Conexão | [config/database.example.php](config/database.example.php) |
+| Estrutura SQL | [database/schema.sql](database/schema.sql) |
+| Login | [login.php](login.php) |
+| Diretório web | raiz (com bloqueios privados obrigatórios) |
 
-1. Envie a pasta `dry-cleaning` para sua hospedagem.
-2. Crie/importe o banco usando o arquivo `instalar.sql`.
-3. Edite `config/database.php` com os dados do banco:
-   - `DB_HOST`
-   - `DB_NAME`
-   - `DB_USER`
-   - `DB_PASS`
-4. Acesse o sistema pelo navegador.
+## 2. Preparar cópia e banco descartáveis
 
-## Login inicial
+```bash
+git clone https://github.com/domgaga79/dry-cleaning.git
+cd dry-cleaning
+php -v
+php -m | grep -Ei 'PDO|pdo_mysql'
+```
 
-- E-mail: `admin@drycleaning.local`
-- Senha: `admin123`
+Crie um banco **vazio** no painel MySQL/cPanel ou em uma instância local dedicada a testes; crie um usuário com acesso somente a ele. Revise o schema publicado (8 tabelas). Importe, em terminal, substituindo USUARIO_TESTE e BANCO_TESTE:
 
-Altere a senha em **Usuários** após instalar.
+```bash
+mysql -u USUARIO_TESTE -p BANCO_TESTE < database/schema.sql
+```
 
-## Como gerar PDF da OS
+Alternativamente selecione o banco correto no phpMyAdmin e importe o mesmo arquivo. Não importe sobre tabelas existentes. O schema contém estrutura selecionada; não traz registros iniciais.
 
-Abra uma Ordem de Serviço e clique em **Abrir PDF**. O navegador exibirá a versão de impressão. Clique em **Imprimir / Salvar em PDF** e selecione “Salvar como PDF”.
+## 3. Configurar sem versionar credenciais
 
-## Fluxo operacional
+Na raiz do clone, somente se o destino não existir:
 
-1. Cadastrar cliente ou criar cliente rápido na abertura da OS.
-2. Selecionar peças e serviços.
-3. Registrar observações sobre manchas, avarias, cor, marca e cuidados especiais.
-4. Salvar a OS.
-5. Imprimir ou salvar PDF para enviar ao cliente.
-6. Atualizar status de produção até “Pronta” e “Entregue”.
-7. Registrar pagamentos parciais ou totais.
-8. Acompanhar financeiro e relatórios.
+```bash
+umask 077
+cp -n config/database.example.php config/database.php
+chmod 600 config/database.php
+git check-ignore config/database.php
+```
 
-## Estrutura principal
+Edite o arquivo local e preencha DB_HOST, DB_NAME, DB_USER e DB_PASS; ajuste APP_URL para o endereço de homologação.  Não publique senhas, dumps ou configurações reais.
 
-- `clientes.php`: cadastro e histórico de clientes.
-- `servicos.php`: tabela de serviços, valores e prazos.
-- `nova_os.php`: abertura da OS.
-- `ordem.php`: detalhes, status e pagamentos.
-- `os_pdf.php`: layout de impressão/PDF.
-- `financeiro.php`: recebimentos e pendências.
-- `relatorios.php`: indicadores por período.
-- `usuarios.php`: controle de acesso.
-- `configuracoes.php`: dados da empresa e termos da OS.
+## 4. Preparar administrador fictício
+
+O schema não contém conta padrão. Em banco novo de homologação, procure primeiro um procedimento administrativo seguro próprio. Se não estiver disponível, o exemplo abaixo é compatível com as colunas declaradas para o administrador inicial. Confirme a estrutura antes de executá-lo.
+
+Gere um hash com PHP, digitando uma senha forte exclusiva sem eco no terminal Bash:
+
+```bash
+read -rs -p 'Senha de homologacao: ' SENHA; printf '\n'
+printf '%s' "$SENHA" | php -r 'echo password_hash(stream_get_contents(STDIN), PASSWORD_DEFAULT), PHP_EOL;'
+unset SENHA
+```
+
+No cliente SQL conectado **ao banco descartável**, substitua SUBSTITUA_PELO_HASH pelo hash gerado localmente (nunca a senha em texto puro). Troque o e-mail fictício se necessário, sem usar conta de produção.
+
+```sql
+INSERT INTO usuarios (nome, email, senha_hash, perfil, ativo)
+VALUES ('Administrador de teste', 'admin@example.invalid', 'SUBSTITUA_PELO_HASH', 'admin', 1);
+```
+
+Não execute novamente se a conta já existir. Outras tabelas de configuração e cadastros iniciais podem exigir preparação adicional na interface; este exemplo não é um instalador completo.
+
+## 5. Raiz web e acesso
+
+As páginas PHP estão na raiz do projeto. Antes de usar um host HTTP, configure Apache para negar acesso direto aos diretórios `config/`, `includes/`, `database/`, `docs/`, `.git/` e aos arquivos de ambiente/logs/backup. O .htaccess original não basta para garantir isso. Valide com requisições 403/404; não use o servidor embutido do PHP para expor a raiz a terceiros (ele ignora .htaccess).
+
+Acesse `login.php` no host de homologação somente após validar os bloqueios. Não publique a pasta .git ou a estrutura SQL.
+
+## 6. Checklist funcional de homologação
+
+- [ ] Acesso inicial, login incorreto, logout e restrições por perfil.
+- [ ] Cliente, serviço, OS e itens.
+- [ ] Status de produção, pagamentos parciais e totais.
+- [ ] Impressão da OS e PDF pelo navegador; financeiro.
+- [ ] Dados fictícios, erros de banco, responsividade e recuperação de backup.
+- [ ] URLs privadas, configuração, SQL e logs inacessíveis pela web.
+
+O PDF é gerado pela impressão do navegador, não por biblioteca PDF no servidor.
+
+## 7. Validação contínua
+
+O [lint PHP](https://github.com/domgaga79/dry-cleaning/actions/workflows/php-lint.yml) verifica a sintaxe. O [workflow de schema](https://github.com/domgaga79/dry-cleaning/actions/workflows/schema-check.yml) carrega o SQL em MariaDB descartável e verifica a lista de tabelas e ausência de usuários iniciais. Ambos não acessam produção. A execução de fluxos de negócio acima continua sendo uma etapa separada; nenhum deploy foi feito para elaborar este manual.
