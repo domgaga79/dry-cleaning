@@ -33,14 +33,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             <?= csrfInput() ?>
             <div class="field">
                 <label>E-mail</label>
-                <input class="input" type="email" name="email" required autofocus value="admin@drycleaning.local">
+                <input class="input" type="email" name="email" required autofocus>
             </div>
             <div class="field">
                 <label>Senha</label>
-                <input class="input" type="password" name="senha" required placeholder="admin123">
+                <input class="input" type="password" name="senha" required placeholder="Sua senha">
             </div>
             <button class="btn btn-primary btn-block" type="submit">Entrar</button>
-            <p class="help">Acesso inicial: admin@drycleaning.local / admin123</p>
         </form>
     </main>
 </body>

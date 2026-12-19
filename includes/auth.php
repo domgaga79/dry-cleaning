@@ -37,6 +37,7 @@ function tryLogin(string $email, string $senha): bool
         return false;
     }
 
+    session_regenerate_id(true);
     $_SESSION['user'] = [
         'id' => (int)$user['id'],
         'nome' => $user['nome'],
