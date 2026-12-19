@@ -1,5 +1,7 @@
 # Dry Cleaning Express
 
+[![PHP 8.4 — sintaxe](https://github.com/domgaga79/dry-cleaning/actions/workflows/php-lint.yml/badge.svg)](https://github.com/domgaga79/dry-cleaning/actions/workflows/php-lint.yml)
+
 Sistema web da Bacuri Digital voltado à gestão de serviços de lavanderia.
 
 **Site do projeto:** [drycleaning.bacuridigital.com](https://drycleaning.bacuridigital.com) · [Catálogo Bacuri Digital](https://github.com/domgaga79/bacuri-sistemas)
@@ -24,3 +26,7 @@ A estrutura SQL publicada contempla usuários, clientes, serviços, ordens de se
 ## Escopo
 
 Importação inicial parcial. Credenciais reais, dados de clientes, arquivos de produção e dependências adicionais não acompanham o repositório. A instalação funcional ainda não foi validada.
+
+## Validação automatizada
+
+O GitHub Actions verifica a sintaxe dos arquivos PHP versionados com PHP 8.4. Essa checagem não executa a aplicação, não acessa banco de dados e não realiza deploy. A instalação e os fluxos de negócio precisam de homologação separada.
