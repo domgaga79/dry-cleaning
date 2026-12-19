@@ -59,8 +59,18 @@ Capturas reais geradas em homologação isolada, com registros inteiramente fict
 
 ![Catálogo de serviços — dry-cleaning](docs/screenshots/servicos.jpg)
 
+### Ordens de serviço
+
+![Ordens de serviço — dry-cleaning](docs/screenshots/ordens.jpg)
+
+### Acompanhamento da produção
+
+![Acompanhamento da produção — dry-cleaning](docs/screenshots/producao.jpg)
+
 ### Acesso de demonstração
 
 ![Acesso de demonstração — dry-cleaning](docs/screenshots/login.jpg)
 
 [Execução que gerou as capturas](https://github.com/domgaga79/dry-cleaning/actions/runs/50483248379).
+
+[Execução das telas operacionais](https://github.com/domgaga79/dry-cleaning/actions/runs/50483934382).
